@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Local Dropship Store</title>
+<style>
+body {font-family:Arial,sans-serif;margin:0;background:#f6f6f6;color:#333;}
+header{background:#1E8C26;color:#fff;padding:25px;text-align:center;border-bottom-left-radius:12px;border-bottom-right-radius:12px;}
+header p{margin-top:8px;font-size:16px;font-weight:500;}
+.container{max-width:1100px;margin:auto;padding:30px 20px;}
+h2{text-align:center;color:#1E8C26;margin-bottom:25px;}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:25px;}
+.card{background:#fff;border-radius:12px;padding:15px;box-shadow:0 6px 15px rgba(0,0,0,.08);transition:.3s;}
+.card:hover{transform:translateY(-7px);box-shadow:0 10px 20px rgba(0,0,0,0.12);}
+.card img{width:100%;height:180px;object-fit:cover;border-radius:10px;margin-bottom:12px;}
+.price{font-weight:bold;color:#1E8C26;margin-bottom:5px;}
+.old{color:#999;text-decoration:line-through;font-size:14px;margin-bottom:10px;}
+.btn{display:block;text-align:center;margin-top:10px;padding:12px;background:#1E8C26;color:#fff;border-radius:8px;font-weight:bold;transition:background 0.3s, transform 0.3s;}
+.btn:hover{background:#166c1c;transform:scale(1.05);}
+footer{background:#222;color:#fff;text-align:center;padding:15px;margin-top:40px;border-top-left-radius:12px;border-top-right-radius:12px;}
+form{margin-top:10px;}
+form input, form textarea{width:100%;padding:8px;margin-top:5px;border-radius:5px;border:1px solid #ccc;}
+form button{margin-top:10px;padding:10px;background:#1E8C26;color:#fff;border:none;border-radius:8px;cursor:pointer;}
+form button:hover{background:#166c1c;}
+#ordersView{margin-top:20px;background:#fff;padding:15px;border-radius:10px;display:none;}
+#ordersView h3{margin-top:0;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Local Deals Store</h1>
+  <p>Order Direct • Cash on Delivery Available</p>
+</header>
+
+<div class="container">
+  <h2>Trending Products</h2>
+  <div class="products" id="productList">
+    <!-- Product Cards -->
+  </div>
+
+  <button onclick="showAllOrders()" style="margin-top:20px;padding:10px;background:#1E8C26;color:#fff;border:none;border-radius:8px;cursor:pointer;">View All Orders</button>
+
+  <div id="ordersView">
+    <h3>All Orders</h3>
+    <ul id="ordersList"></ul>
+  </div>
+</div>
+
+<script>
+// 🔹 Sample Products (You can add more)
+const products = [
+  {name:"Rechargeable Battery", image:"https://via.placeholder.com/300x200", oldPrice:999, price:699},
+  {name:"Solar Inverter", image:"https://via.placeholder.com/300x200", oldPrice:15999, price:12999},
+  {name:"Smart LED Bulb", image:"https://via.placeholder.com/300x200", price:349},
+];
+
+// Render Products
+const productList = document.getElementById('productList');
+products.forEach(product => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <img src="${product.image}" alt="${product.name}">
+    <h3>${product.name}</h3>
+    ${product.oldPrice ? `<p class="old">₹${product.oldPrice}</p>` : ''}
+    <p class="price">₹${product.price}</p>
+    <button class="btn" onclick="showOrderForm('${product.name}')">Order Now</button>
+    <div id="form-${product.name}" style="display:none;margin-top:10px;">
+      <input type="text" id="name-${product.name}" placeholder="Your Name" required>
+      <input type="text" id="phone-${product.name}" placeholder="Phone Number" required>
+      <textarea id="address-${product.name}" placeholder="Delivery Address" required></textarea>
+      <button onclick="placeOrder('${product.name}')">Place Order</button>
+    </div>
+  `;
+  productList.appendChild(card);
+});
+
+// Show / Hide Order Form
+function showOrderForm(productName){
+  const form = document.getElementById(`form-${productName}`);
+  form.style.display = form.style.display==='none'?'block':'none';
+}
+
+// Place Order
+function placeOrder(productName){
+  const name = document.getElementById(`name-${productName}`).value;
+  const phone = document.getElementById(`phone-${productName}`).value;
+  const address = document.getElementById(`address-${productName}`).value;
+
+  if(!name || !phone || !address){
+    alert("Please fill all fields!");
+    return;
+  }
+
+  // Get existing orders
+  const orders = JSON.parse(localStorage.getItem('orders')||'[]');
+  orders.push({name, phone, address, product:productName, date:new Date().toLocaleString()});
+  localStorage.setItem('orders', JSON.stringify(orders));
+
+  alert("Order placed successfully!");
+  document.getElementById(`name-${productName}`).value='';
+  document.getElementById(`phone-${productName}`).value='';
+  document.getElementById(`address-${productName}`).value='';
+  document.getElementById(`form-${productName}`).style.display='none';
+}
+
+// Show All Orders
+function showAllOrders(){
+  const orders = JSON.parse(localStorage.getItem('orders')||'[]');
+  const ordersList = document.getElementById('ordersList');
+  ordersList.innerHTML = '';
+  if(orders.length===0){ ordersList.innerHTML='<li>No orders yet</li>'; }
+  else{
+    orders.forEach((order,i)=>{
+      ordersList.innerHTML += `<li>${i+1}. ${order.product} - ${order.name} (${order.phone})<br>Address: ${order.address}<br>Time: ${order.date}</li><hr>`;
+    });
+  }
+  document.getElementById('ordersView').style.display='block';
+}
+</script>
+
+</body>
+</html>
